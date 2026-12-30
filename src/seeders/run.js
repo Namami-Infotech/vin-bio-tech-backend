@@ -85,13 +85,15 @@ const DEFAULT_SEQUENCES = [
   { sequence_key: 'user', prefix: 'VW-USR-', next_number: 1, padding: 4, fiscal_year: '2026-27' },
 ];
 
-async function runSeeders() {
-  await sequelize.authenticate();
-  console.log('Database connected. Syncing tables...');
+async function runSeeders({ skipSync = false } = {}) {
+  if (!skipSync) {
+    await sequelize.authenticate();
+    console.log('Database connected. Syncing tables...');
 
-  // Create any missing tables without dropping existing data
-  await sequelize.sync();
-  console.log('All tables synced successfully.');
+    // Create any missing tables without dropping existing data
+    await sequelize.sync();
+    console.log('All tables synced successfully.');
+  }
 
   for (const roleData of DEFAULT_ROLES) {
     await Role.findOrCreate({

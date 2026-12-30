@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 const env = require('./config/env');
 const { sequelize } = require('./models');
+const { runSeeders } = require('./seeders/run');
 const app = require('./app');
 
 async function ensureSchemaColumns() {
@@ -29,8 +30,14 @@ async function ensureSchemaColumns() {
 async function startServer() {
   try {
     await sequelize.authenticate();
-    await ensureSchemaColumns();
     console.log('MySQL connection established successfully.');
+
+    await sequelize.sync();
+    console.log('All database tables synced successfully.');
+
+    await ensureSchemaColumns();
+    await runSeeders({ skipSync: true });
+
     app.listen(env.port, () => {
       console.log(`Vin World ERP API running on http://localhost:${env.port}`);
     });
