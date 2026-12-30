@@ -82,7 +82,7 @@ const DEFAULT_SEQUENCES = [
   { sequence_key: 'payment', prefix: 'VW-PAY-', next_number: 1, padding: 4, fiscal_year: '2026-27' },
   { sequence_key: 'client', prefix: 'VW-CL-', next_number: 1, padding: 4, fiscal_year: '2026-27' },
   { sequence_key: 'vendor', prefix: 'VW-VN-', next_number: 1, padding: 4, fiscal_year: '2026-27' },
-  { sequence_key: 'user', prefix: 'VW-USR-', next_number: 1, padding: 4, fiscal_year: '2026-27' },
+  { sequence_key: 'user', prefix: 'VW-USR-', next_number: 2, padding: 4, fiscal_year: '2026-27' },
 ];
 
 async function runSeeders({ skipSync = false } = {}) {
@@ -107,6 +107,7 @@ async function runSeeders({ skipSync = false } = {}) {
   if (!existingAdmin && adminRole) {
     const passwordHash = await bcrypt.hash('Admin@123456', 12);
     await User.create({
+      user_code: 'VW-USR-0001',
       role_id: adminRole.id,
       full_name: 'Vin World Administrator',
       email: 'admin@vinworld.com',
