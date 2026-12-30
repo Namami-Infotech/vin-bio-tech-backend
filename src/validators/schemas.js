@@ -14,6 +14,19 @@ const optionalGst = z
     message: 'Invalid GSTIN format (expected 15-character Indian GSTIN, e.g. 27AAACV1234F1Z5)',
   });
 
+function validateGstMatchesStateCode(data, ctx) {
+  if (!data.gst_number || !data.state_code) return;
+  const gstStateCode = String(data.gst_number).slice(0, 2);
+  const expectedStateCode = String(data.state_code).trim().padStart(2, '0');
+  if (gstStateCode !== expectedStateCode) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['gst_number'],
+      message: `GSTIN state code (${gstStateCode}) does not match selected state code (${expectedStateCode})`,
+    });
+  }
+}
+
 const loginSchema = z.object({
   email: z.string().trim().email('Valid email is required'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
@@ -53,7 +66,7 @@ const vendorSchema = z.object({
   email: z.string().trim().email('Valid email is required'),
   is_active: z.boolean().optional().default(true),
   notes: optionalStr,
-});
+}).superRefine(validateGstMatchesStateCode);
 
 const clientSchema = z.object({
   client_name: z.string().trim().min(2, 'Client name is required').max(180),
@@ -70,7 +83,7 @@ const clientSchema = z.object({
   contact_person: z.string().trim().min(2, 'Contact person is required').max(120),
   is_active: z.boolean().optional().default(true),
   notes: optionalStr,
-});
+}).superRefine(validateGstMatchesStateCode);
 
 const itemSchema = z.object({
   sku: z.string().trim().min(1, 'SKU is required').max(60),
