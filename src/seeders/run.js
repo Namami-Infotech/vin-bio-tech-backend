@@ -87,6 +87,11 @@ const DEFAULT_SEQUENCES = [
 
 async function runSeeders() {
   await sequelize.authenticate();
+  console.log('Database connected. Syncing tables...');
+
+  // Create any missing tables without dropping existing data
+  await sequelize.sync();
+  console.log('All tables synced successfully.');
 
   for (const roleData of DEFAULT_ROLES) {
     await Role.findOrCreate({
